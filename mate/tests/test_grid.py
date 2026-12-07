@@ -111,7 +111,7 @@ def test_adopt_spans_finds_a_window_sitting_on_a_cell():
 
 # -- Moving lines -------------------------------------------------------------
 
-def test_moving_a_line_stops_200px_from_its_neighbours():
+def test_moving_a_line_stops_200px_from_its_neighbors():
     grid = even()
     third = {'l': [3, 3], 's': [1, 2]}   # stops line 2 handing off to line 3
     g.move_line(grid, [third], 'long', 1, 1500, False)

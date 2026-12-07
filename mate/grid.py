@@ -310,7 +310,7 @@ def side_line(W, spans, side):
 
 
 def set_line(grid, axis, idx, t, shift):
-    """Put line idx at t, within MIN_CELL of its neighbours. With Ctrl+Shift
+    """Put line idx at t, within MIN_CELL of its neighbors. With Ctrl+Shift
     it snaps to the nearest even position in reach."""
     p = positions(grid, axis)
     lo = p[idx] + scaled(MIN_CELL)
