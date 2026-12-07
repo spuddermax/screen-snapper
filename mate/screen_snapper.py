@@ -157,7 +157,9 @@ class Snapper:
                                          xinput.RawButtonPressMask | xinput.RawButtonReleaseMask)])
         self._grab_hotkey()
         self.x.sync()
-        GLib.io_add_watch(self.x.fileno(), GLib.PRIORITY_HIGH, GLib.IO_IN, self._on_x)
+        self.on_lost = lambda: None   # main() sets this to quit
+        GLib.io_add_watch(self.x.fileno(), GLib.PRIORITY_HIGH,
+                          GLib.IO_IN | GLib.IO_HUP | GLib.IO_ERR, self._on_x)
 
     # -- X helpers ---------------------------------------------------------
 
@@ -189,7 +191,13 @@ class Snapper:
 
     def _on_x(self, fd, cond):
         try:
+            if cond & (GLib.IO_HUP | GLib.IO_ERR):
+                raise Xlib.error.ConnectionClosedError('X server')
             self.pump()
+        except Xlib.error.ConnectionClosedError:
+            log('lost the X connection; quitting')
+            self.on_lost()
+            return False
         except Exception:
             log('error handling X events:\n' + traceback.format_exc())
         return True
@@ -952,25 +960,64 @@ class ResizeSession:
 
 # ---------------------------------------------------------------------------
 
-def single_instance():
-    """Hold a lock so a second copy exits instead of fighting the first."""
+def lock_path():
     run = os.environ.get('XDG_RUNTIME_DIR') or GLib.get_user_cache_dir()
     disp = os.environ.get('DISPLAY', ':0').replace('/', '_')
-    path = os.path.join(run, f'screen-snapper{disp}.lock')
-    f = open(path, 'w')
+    return os.path.join(run, f'screen-snapper{disp}.lock')
+
+
+def single_instance():
+    """Hold a lock (with our pid in it) so a second copy exits instead of
+    fighting the first."""
+    f = open(lock_path(), 'a+')
     try:
         fcntl.lockf(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
+        f.close()
         return None
+    f.seek(0)
+    f.truncate()
+    f.write(f'{os.getpid()}\n')
+    f.flush()
     return f
+
+
+def stop_running():
+    """--stop: ask a running copy on this display to quit (it turns marco's
+    tiling back on as it goes) and wait for it."""
+    path = lock_path()
+    try:
+        with open(path) as f:
+            pid = int(f.read().split()[0])
+    except (OSError, ValueError, IndexError):
+        return 0
+    lock = single_instance()
+    if lock:            # nothing holds the lock: not running
+        lock.close()
+        return 0
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return 0
+    for _ in range(60):
+        time.sleep(0.05)
+        lock = single_instance()
+        if lock:
+            lock.close()
+            log('stopped the running copy')
+            return 0
+    log(f'process {pid} did not stop')
+    return 1
 
 
 def main(argv):
     global VERBOSE
     if '-h' in argv or '--help' in argv:
         print(__doc__.strip())
-        print('\nUsage: screen-snapper [--verbose]')
+        print('\nUsage: screen-snapper [--verbose | --stop]')
         return 0
+    if '--stop' in argv:
+        return stop_running()
     VERBOSE = '--verbose' in argv or '-v' in argv
     lock = single_instance()
     if not lock:
@@ -984,6 +1031,7 @@ def main(argv):
     def quit_(*_):
         loop.quit()
         return False
+    app.on_lost = quit_
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         GLib.unix_signal_add(GLib.PRIORITY_HIGH, sig, quit_)
     log('running' + (' (verbose)' if VERBOSE else ''))
