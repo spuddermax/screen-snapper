@@ -254,3 +254,59 @@ def test_cancel_puts_everything_back():
     back = d.cancel_rects()
     assert back['editor'] == Rect(0, 24, 960, 1056)
     assert back['browser'] == Rect(960, 24, 960, 1056)
+
+
+# -- Monitors and frames --------------------------------------------------------
+
+# This machine: DVI-I-2-1 at (0,0) and eDP-1 at (1920,0); a 27 px bottom
+# panel on eDP-1 only.
+DVI = Rect(0, 0, 1920, 1080)
+EDP = Rect(1920, 0, 1920, 1080)
+PANEL = [0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1920, 3839]
+
+
+def test_work_area_takes_a_panel_off_only_its_own_monitor():
+    assert g.work_area(EDP, [PANEL], 3840, 1080) == Rect(1920, 0, 1920, 1053)
+    assert g.work_area(DVI, [PANEL], 3840, 1080) == DVI
+
+
+def test_a_plain_strut_spans_every_monitor():
+    top = g.strut_partial([0, 0, 24, 0], 3840, 1080)
+    assert g.work_area(DVI, [top], 3840, 1080) == Rect(0, 24, 1920, 1056)
+    assert g.work_area(EDP, [top], 3840, 1080) == Rect(1920, 24, 1920, 1056)
+
+
+def test_monitor_lookup():
+    assert g.monitor_at(2000, 10, [DVI, EDP]) == 1
+    assert g.monitor_of(Rect(1800, 0, 400, 300), [DVI, EDP]) == 1
+
+
+def test_frame_and_client_rects_round_trip():
+    net = (1, 1, 30, 1)
+    client = Rect(101, 130, 600, 400)
+    frame = g.frame_rect(client, net)
+    assert frame == Rect(100, 100, 602, 431)
+    assert g.client_rect(frame, net) == client
+    # Client-side decorations: the shadow is inside the client rect.
+    csd = g.frame_rect(Rect(90, 90, 640, 440), gtk=(20, 20, 15, 25))
+    assert csd == Rect(110, 105, 600, 400)
+    assert g.client_rect(csd, gtk=(20, 20, 15, 25)) == Rect(90, 90, 640, 440)
+
+
+def test_drag_sides():
+    start = Rect(100, 100, 600, 400)
+    # Right edge, mid-height: only the right side.
+    assert g.drag_sides(start, Rect(100, 100, 650, 400), 699, 300) == ['right']
+    # Bottom-right corner moved only sideways so far: both sides.
+    assert g.drag_sides(start, Rect(100, 100, 650, 400), 699, 499) == ['bottom', 'right']
+    # Top-left corner.
+    assert g.drag_sides(start, Rect(90, 80, 610, 420), 100, 100) == ['top', 'left']
+
+
+def test_is_resize_tells_an_edge_drag_from_a_move_or_unmaximize():
+    start = Rect(0, 0, 1600, 900)
+    assert g.is_resize(start, Rect(0, 0, 1500, 900))
+    assert g.is_resize(start, Rect(50, 40, 1550, 860))          # top-left corner
+    assert not g.is_resize(start, Rect(300, 200, 800, 450))     # unmaximized while moving
+    assert not g.is_resize(start, Rect(10, 0, 1600, 900))       # moved
+    assert not g.is_resize(start, start)

@@ -623,3 +623,138 @@ def loose_side(r, W, side, at):
     else:
         h = max(W.y + at - y, min_size)
     return Rect(x, y, w, h)
+
+
+# ---------------------------------------------------------------------------
+# Monitors and frames (pure helpers for the X11 layer)
+
+def work_area(mon, struts, root_w, root_h):
+    """A monitor's work area: its rect minus the panels' struts.
+
+    marco only publishes one _NET_WORKAREA for the whole screen, which is
+    wrong for a monitor without the panel, so this works it out per monitor
+    the way Muffin does. struts: _NET_WM_STRUT_PARTIAL values (12 each:
+    left, right, top, bottom, then start/end ranges for each)."""
+    x1, y1, x2, y2 = mon.x, mon.y, mon.right, mon.bottom
+    for s in struts:
+        left, right, top, bottom = s[0:4]
+        ly0, ly1, ry0, ry1, tx0, tx1, bx0, bx1 = s[4:12]
+        if left and _overlaps(mon, Rect(0, ly0, left, ly1 - ly0 + 1)):
+            x1 = max(x1, left)
+        if right and _overlaps(mon, Rect(root_w - right, ry0, right, ry1 - ry0 + 1)):
+            x2 = min(x2, root_w - right)
+        if top and _overlaps(mon, Rect(tx0, 0, tx1 - tx0 + 1, top)):
+            y1 = max(y1, top)
+        if bottom and _overlaps(mon, Rect(bx0, root_h - bottom, bx1 - bx0 + 1, bottom)):
+            y2 = min(y2, root_h - bottom)
+    return Rect(x1, y1, max(x2 - x1, 1), max(y2 - y1, 1))
+
+
+def strut_partial(strut, root_w, root_h):
+    """A plain _NET_WM_STRUT (4 values) as a full-length partial strut."""
+    l, r, t, b = strut
+    return [l, r, t, b, 0, root_h - 1, 0, root_h - 1, 0, root_w - 1, 0, root_w - 1]
+
+
+def _overlap(a, b):
+    w = min(a.right, b.right) - max(a.x, b.x)
+    h = min(a.bottom, b.bottom) - max(a.y, b.y)
+    return max(w, 0) * max(h, 0)
+
+
+def _overlaps(a, b):
+    return _overlap(a, b) > 0
+
+
+def monitor_at(px, py, monitors):
+    """Index of the monitor containing a point (the first one if none)."""
+    for i, m in enumerate(monitors):
+        if m.x <= px < m.right and m.y <= py < m.bottom:
+            return i
+    return 0
+
+
+def monitor_of(rect, monitors):
+    """Index of the monitor a window is on: the one it overlaps most."""
+    best, area = 0, -1
+    for i, m in enumerate(monitors):
+        a = _overlap(rect, m)
+        if a > area:
+            best, area = i, a
+    return best
+
+
+def frame_rect(client, net=(0, 0, 0, 0), gtk=(0, 0, 0, 0)):
+    """The visible frame of a window from its client rect, marco's frame
+    extents (_NET_FRAME_EXTENTS) and the client's own invisible shadow
+    (_GTK_FRAME_EXTENTS, for client-side decorations). Extents are
+    (left, right, top, bottom)."""
+    l = net[0] - gtk[0]
+    r = net[1] - gtk[1]
+    t = net[2] - gtk[2]
+    b = net[3] - gtk[3]
+    return Rect(client.x - l, client.y - t, client.width + l + r, client.height + t + b)
+
+
+def client_rect(frame, net=(0, 0, 0, 0), gtk=(0, 0, 0, 0)):
+    """The client rect that gives a window this visible frame."""
+    l = net[0] - gtk[0]
+    r = net[1] - gtk[1]
+    t = net[2] - gtk[2]
+    b = net[3] - gtk[3]
+    return Rect(frame.x + l, frame.y + t, max(frame.width - l - r, 1), max(frame.height - t - b, 1))
+
+
+def sides_at(rect, px, py, corner=16):
+    """Which sides a press at (px, py) grabs: those it lies within `corner`
+    px of (the nearer one on each axis), as marco's frame edges and corners
+    do."""
+    sides = []
+    dl, dr = px - rect.x, rect.right - 1 - px
+    dt, db = py - rect.y, rect.bottom - 1 - py
+    if min(dt, db) <= corner:
+        sides.append('top' if dt < db else 'bottom')
+    if min(dl, dr) <= corner:
+        sides.append('left' if dl < dr else 'right')
+    return sides
+
+
+def moved_sides(a, b):
+    """The sides of rect a that are in a different place in rect b."""
+    out = []
+    if a.y != b.y:
+        out.append('top')
+    if a.bottom != b.bottom:
+        out.append('bottom')
+    if a.x != b.x:
+        out.append('left')
+    if a.right != b.right:
+        out.append('right')
+    return out
+
+
+def drag_sides(start, now, px, py):
+    """The sides a resize drag is moving, in SIDES order (vertical side
+    first): those that have moved, plus a corner's other side if the press
+    was on that corner."""
+    moved = moved_sides(start, now)
+    near = sides_at(start, px, py)
+    sides = list(moved)
+    for s in near:
+        if s not in sides and ({s, *moved} & {'top', 'bottom'}) != {'top', 'bottom'} \
+                and ({s, *moved} & {'left', 'right'}) != {'left', 'right'}:
+            sides.append(s)
+    order = ['top', 'bottom', 'left', 'right']
+    return sorted(sides, key=order.index)
+
+
+def is_resize(start, now):
+    """Does going from rect start to rect now look like an edge or corner
+    drag? Some side moved, and on each axis one side stayed put. (marco
+    unmaximizing a window it is moving changes all four.)"""
+    moved = set(moved_sides(start, now))
+    return bool(moved) and not {'left', 'right'} <= moved and not {'top', 'bottom'} <= moved
+
+
+def inside(rect, px, py):
+    return rect.x <= px < rect.right and rect.y <= py < rect.bottom
