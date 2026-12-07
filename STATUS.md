@@ -15,15 +15,15 @@ JS on 4000 random cases; `python3 -m pytest mate/tests` has 35 tests.
 
 Agreed omissions (Muffin-only): Shift snapping view and keep-tiled-size.
 
-It has **not** been run on the real desktop yet: that would take over
-Matthew's pointer and change marco's tiling setting, so it is his call.
-Two monitors were checked read-only on the real display (work areas:
+It is installed on the real desktop (2026-12-07): `~/.local/bin/screen-snapper`
+links to this checkout, it autostarts at login, and it is running with
+marco's tiling turned off. Real daily use hasn't started yet. Two monitors were checked read-only on the real display (work areas:
 eDP-1 loses the 27 px panel, DVI-I-2-1 is full); Xephyr can't show GTK two
 monitors.
 
 ## Next steps
 
-1. Matthew runs `mate/install.sh` and uses it day to day on both monitors and
+1. Matthew uses it day to day on both monitors and
    a couple of workspaces. Watch `~/.local/state/screen-snapper.log`
    (`screen-snapper --verbose` in a terminal for a log of each drag).
 2. Things to watch for in real use: apps with client-side decorations
