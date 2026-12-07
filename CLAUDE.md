@@ -5,8 +5,10 @@ An eighths snapping grid for window drags. There are two editions:
 - `screen-snapper@spuddermax/`: the original Cinnamon extension (GJS,
   `extension.js`). `docs/index.html` is a browser demo of the grid, and the
   README describes the behavior in full.
-- `mate/`: the MATE/marco port, a Python daemon (in progress; see
-  STATUS.md).
+- `mate/`: the MATE/marco port, a Python daemon. `grid.py` is the pure
+  grid math (tested in `mate/tests/`), `screen_snapper.py` the X11 daemon,
+  `overlay.py` the GTK overlays, `install.sh` the installer, and `dev/` a
+  nested Xephyr desktop for trying changes.
 
 Read STATUS.md first: it holds the current state, the decisions already
 made, and the next steps.
@@ -23,9 +25,9 @@ made, and the next steps.
   extension turns off Muffin's `edge-tiling`.
 - Two 1920×1080 monitors: DVI-I-2-1 at (0,0) and eDP-1 at (1920,0).
 - Available: python3 with python-xlib 0.33, PyGObject (Gtk 3, Wnck 3),
-  pytest 7.4, xdotool, wmctrl and xinput. pytest-timeout is **not**
-  installed yet (`sudo apt install python3-pytest-timeout`); tests get a 2 s
-  budget each.
+  pytest 7.4, xdotool, wmctrl, xinput and Xephyr. pytest-timeout is not
+  installed (sudo needs a password); `mate/tests/conftest.py` gives each test
+  a 2 s budget with SIGALRM instead, or uses pytest-timeout if it appears.
 
 ## Rules for the port
 
@@ -36,5 +38,16 @@ made, and the next steps.
   be tested quickly. X11/GTK code stays thin around it.
 - `grids.json` (`~/.config/screen-snapper/grids.json`) keeps the extension's
   format and keys (`<monitor>:<W>x<H>/<workspace>` → fractions).
-- Update the README when the MATE edition works: add how to install, run and
-  uninstall it, and say which features differ.
+- Keep the README's MATE section true: how to install, run and uninstall it,
+  and which features differ.
+- Try daemon changes in the nested desktop (`mate/dev/nest.sh`, then
+  `mate/dev/drive.py`), not on the real one: real drags take over
+  Matthew's pointer, and the daemon changes marco's settings.
+- Things learned about marco: it ignores moves while its own move grab is
+  active (snap after the release); its resize handles reach ~12 px outside
+  a window's frame; Escape cancels its resize and puts the window back;
+  it unmaximizes a dragged maximized window (all four sides change, which
+  is a move, not a resize); `_NET_WORKAREA` is one rect for all monitors, so
+  work areas come from the panels' struts. python-xlib only announces XI
+  2.0, so the daemon sends XIQueryVersion 2.2 itself (raw events during
+  grabs need 2.1+) and decodes raw events from bytes.
