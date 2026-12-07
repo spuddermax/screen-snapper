@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Screen Snapper</title>
-<meta name="description" content="A Cinnamon extension that snaps windows to an eighths grid with Ctrl-drag, and lets you resize the grid by Ctrl-dragging the edges windows share. Try it live in your browser.">
+<meta name="description" content="A Cinnamon extension and MATE daemon that snaps windows to an eighths grid with Ctrl-drag, and lets you resize the grid by Ctrl-dragging the edges windows share. Try it live in your browser.">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -239,6 +239,7 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
 .install .code { position: relative; }
 .copy { position: absolute; top: 10px; right: 10px; font: 500 13px var(--font-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 11px; cursor: pointer; }
 .install a { color: var(--fg); }
+.install h3 { margin: 22px 0 6px; }
 .footer { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 22px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .footer a { color: var(--muted); }
 .foot-brand { display: inline-flex; align-items: center; gap: 8px; }
@@ -259,14 +260,14 @@ html { scroll-behavior: smooth; }
     </div>
     <div class="hero-grid">
       <div>
-        <p class="eyebrow">A window tiling extension for Linux Cinnamon</p>
+        <p class="eyebrow">Window tiling for Linux Cinnamon and MATE</p>
         <h1>Snap windows to an eighths grid. <em>Then drag the grid.</em></h1>
-        <p class="lede">Screen Snapper replaces Cinnamon's edge tiling with a grid of 4 columns by 2 rows (2 by 4 on a portrait screen). Hold Ctrl while you drag a window and it lands on the grid. Ctrl-drag the edge two windows share and the grid line moves, taking both windows with it.</p>
+        <p class="lede">Screen Snapper replaces the desktop's own edge tiling with a grid of 4 columns by 2 rows (2 by 4 on a portrait screen). Hold Ctrl while you drag a window and it lands on the grid. Ctrl-drag the edge two windows share and the grid line moves, taking both windows with it.</p>
         <div class="cta">
           <a class="btn-primary" href="#try">Try it now in your browser <span aria-hidden="true">↓</span></a>
           <a class="btn-ghost" href="#install">Install</a>
         </div>
-        <p class="meta">Free and open source (MIT) · Cinnamon 6.0 to 6.6 on X11</p>
+        <p class="meta">Free and open source (MIT) · Cinnamon 6.0 to 6.6 or MATE (marco), on X11</p>
       </div>
       <figure class="hero-art">
         <img class="mascot" src="images/snappy-turtle.webp" width="1120" height="812" alt="Snappy, the Screen Snapper mascot: a grinning snapping turtle with an orange patch on its shell, pumping a fist">
@@ -444,7 +445,7 @@ html { scroll-behavior: smooth; }
       <li>Only windows placed by the grid follow a line move. Each remembers which cells it covers. Moving or resizing a grid window without Ctrl drops it from the grid; snapping it again with Ctrl puts it back.</li>
       <li>Each monitor and each workspace keeps its own grid, saved so it survives logging out. Super+Ctrl+G puts the grid on the monitor under the pointer, on the current workspace, back to even eighths.</li>
       <li>A window's own minimum size can stop a line before the 200 px limit.</li>
-      <li>Ctrl+Shift while moving a window (not an edge) shows Shift's edge-snapping targets instead, and the grid doesn't snap.</li>
+      <li>Ctrl+Shift while moving a window (not an edge) shows Shift's edge-snapping targets instead, and the grid doesn't snap. (Cinnamon only: on MATE it just moves the window.)</li>
       <li>Escape cancels an edge drag and puts every window back. Closing the window you are dragging cancels it too.</li>
       <li>On the desktop, dotted grid lines appear wherever the lines currently sit while you hold Ctrl during an edge drag (on any window; an off-grid window's edge also snaps to them and the window joins the grid once all four edges line up), and disappear when you release it.</li>
       <li>Sizes here are for 100% scale; on a HiDPI screen the 50 px bands and 200 px limit scale with it.</li>
@@ -453,14 +454,25 @@ html { scroll-behavior: smooth; }
 
   <section id="install" class="install" aria-labelledby="install-h">
     <h2 id="install-h">Install</h2>
+    <h3>Cinnamon</h3>
     <p>You need Cinnamon 6.0 to 6.6 on X11 (Linux Mint 21 and 22 qualify), plus <code>git</code> and <code>python3</code>. Clone the repository and run the install script; it links the extension into Cinnamon and turns it on.</p>
     <div class="code">
       <pre id="install-cmd">git clone https://github.com/spuddermax/screen-snapper.git
 cd screen-snapper
 ./install.sh</pre>
-      <button class="copy" id="copy-install" type="button">Copy</button>
+      <button class="copy" data-copy="install-cmd" type="button">Copy</button>
     </div>
-    <p>Keep the folder where you cloned it, and run <code>./install.sh</code> again after <code>git pull</code> to update. To turn it off, use System Settings → Extensions; Cinnamon's own edge tiling comes back. Full details are in the <a href="https://github.com/spuddermax/screen-snapper#readme">README</a>.</p>
+    <p>Keep the folder where you cloned it, and run <code>./install.sh</code> again after <code>git pull</code> to update. To turn it off, use System Settings → Extensions; Cinnamon's own edge tiling comes back.</p>
+    <h3>MATE</h3>
+    <p>You need MATE with marco on X11 and its compositor on (the default), plus <code>python3</code> with python-xlib and PyGObject: <code>sudo apt install python3-xlib python3-gi gir1.2-gtk-3.0 gir1.2-wnck-3.0</code>. The install script adds a small daemon that starts at login, and starts it now.</p>
+    <div class="code">
+      <pre id="install-cmd-mate">git clone https://github.com/spuddermax/screen-snapper.git
+cd screen-snapper
+mate/install.sh</pre>
+      <button class="copy" data-copy="install-cmd-mate" type="button">Copy</button>
+    </div>
+    <p>Run <code>mate/install.sh</code> again after <code>git pull</code> to update, and <code>mate/install.sh --uninstall</code> to remove it; marco's own edge tiling comes back. The MATE edition has everything above except Shift's edge snapping and keeping a Super+arrow tile's size when you drag it out.</p>
+    <p>Full details are in the <a href="https://github.com/spuddermax/screen-snapper#readme">README</a>.</p>
   </section>
 
   <footer class="footer">
@@ -1718,16 +1730,16 @@ function heroAnimation() {
 
 render(true);
 
-// Landing extras: the hero animation, and the install command's copy button.
+// Landing extras: the hero animation, and the install commands' copy buttons.
 heroAnimation();
-document.getElementById('copy-install').addEventListener('click', async e => {
-  const b = e.currentTarget, text = document.getElementById('install-cmd').textContent;
+for (const btn of document.querySelectorAll('.copy[data-copy]')) btn.addEventListener('click', async e => {
+  const b = e.currentTarget, pre = document.getElementById(b.dataset.copy);
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(pre.textContent);
     b.textContent = 'Copied';
   } catch (err) {
     const r = document.createRange();
-    r.selectNodeContents(document.getElementById('install-cmd'));
+    r.selectNodeContents(pre);
     const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
     b.textContent = 'Selected: press Ctrl+C';
   }
